@@ -5,6 +5,7 @@ on:
     paths:
       - 'src/data/**'
       - 'scripts/audit-data.mjs'
+      - 'scripts/audit-scripture-quotes.mjs'
       - '.github/workflows/study-data-audit.yml'
 
   pull_request:
@@ -26,13 +27,19 @@ jobs:
 
       - name: Install dependencies
         run: npm install --ignore-scripts && npm install --no-save --ignore-scripts @typescript/typescript6@^6.0.2
+
       - name: Check study data
         run: node scripts/audit-data.mjs
+
+      - name: Check scripture quotations
+        run: node scripts/audit-scripture-quotes.mjs
 
       - name: Upload audit report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: study-audit-report
-          path: audit-reports/report.json
+          path: |
+            audit-reports/report.json
+            audit-reports/scripture-quote-report.json
           if-no-files-found: ignore
