@@ -1,5 +1,11 @@
 import React, { useMemo, useState } from 'react';
-import { BookOpen, Search } from 'lucide-react';
+import {
+  BookOpen,
+  Search,
+  ExternalLink,
+  AlertCircle
+} from 'lucide-react';
+
 import { ScriptureVerse } from '../types/study';
 import { lookupScripture } from '../data/scriptures';
 
@@ -10,136 +16,189 @@ interface ScriptureLookupCardProps {
   onSelectScripture: (ref: string) => void;
 }
 
-export const ScriptureLookupCard: React.FC<ScriptureLookupCardProps> = ({
+export const ScriptureLookupCard: React.FC<
+  ScriptureLookupCardProps
+> = ({
   activeScriptureRef,
   entryKeyScriptures,
   scriptureDB,
   onSelectScripture
 }) => {
   const [quickQuery, setQuickQuery] = useState('');
+  const [showLocalText, setShowLocalText] = useState(false);
 
-  const targetRef = activeScriptureRef ?? entryKeyScriptures[0] ?? '창세기 1:1';
+  const targetRef =
+    activeScriptureRef ??
+    entryKeyScriptures[0] ??
+    '창세기 1:1';
+
   const resolvedVerse = useMemo(
     () => lookupScripture(targetRef, scriptureDB),
     [targetRef, scriptureDB]
   );
 
   const searchSuggestions = useMemo(() => {
-    const q = quickQuery.trim();
+    const q = quickQuery.trim().toLowerCase();
+
     if (!q) return [];
+
     return Object.values(scriptureDB)
-      .filter(
-        (v) =>
-          v.ref.includes(q) ||
-          v.text.includes(q) ||
-          v.book.includes(q)
+      .filter(v =>
+        v.ref.toLowerCase().includes(q) ||
+        v.text.toLowerCase().includes(q) ||
+        v.book.toLowerCase().includes(q)
       )
       .slice(0, 6);
   }, [quickQuery, scriptureDB]);
+
+  const officialSearchUrl =
+    'https://wol.jw.org/ko/wol/s/r8/lp-ko?q=' +
+    encodeURIComponent(targetRef);
+
+  const selectVerse = (ref: string) => {
+    onSelectScripture(ref);
+    setQuickQuery('');
+    setShowLocalText(false);
+  };
 
   return (
     <section
       aria-label="성구 빠른 대조"
       className="bg-white dark:bg-[#1C1917] border border-[#E5DFD3] dark:border-[#2E2A25] rounded-lg overflow-hidden"
     >
-      <div className="px-4 py-3 border-b border-[#EFEAE0] dark:border-[#2E2A25] bg-[#F7F4EE] dark:bg-[#24201C] flex items-center justify-between gap-2">
+      <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-700">
         <div className="flex items-center gap-2">
-          <BookOpen className="w-4 h-4 text-[#1E3A5F] dark:text-[#60A5FA]" />
-          <h3 className="text-sm font-semibold text-[#1C1917] dark:text-[#F5F5F4]">
+          <BookOpen className="w-4 h-4 text-blue-700 dark:text-blue-400" />
+
+          <h3 className="text-sm font-semibold">
             성구 빠른 대조
           </h3>
         </div>
-        <span className="text-xs text-[#78716C] dark:text-[#A8A29E] whitespace-nowrap">
-          신세계역 (2014)
-        </span>
+
+        <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+          신세계역 2014년 개정판 기준 · 원문 대조 필요
+        </p>
       </div>
 
-      {/* Quick search inside scriptureDB */}
-      <div className="px-4 py-2.5 border-b border-[#EFEAE0] dark:border-[#2E2A25] bg-[#FBF9F5] dark:bg-[#181614]">
-        <div className="relative">
-          <Search className="w-3.5 h-3.5 text-[#78716C] dark:text-[#A8A29E] absolute left-2.5 top-1/2 -translate-y-1/2" />
+      <div className="p-3 border-b border-gray-200 dark:border-gray-700">
+        <div className="flex items-center gap-2">
+          <Search className="w-4 h-4 shrink-0" />
+
           <input
             type="text"
             value={quickQuery}
-            onChange={(e) => setQuickQuery(e.target.value)}
-            placeholder="성구 검색 (예: 누가복음 13:18-19, 겨자씨)"
-            className="w-full pl-8 pr-3 py-1.5 text-xs bg-white dark:bg-[#1C1917] border border-[#E5DFD3] dark:border-[#3F3A34] rounded text-[#1C1917] dark:text-[#E7E5E4] placeholder:text-[#78716C] dark:placeholder:text-[#78716C] focus:outline-none focus:border-[#1E3A5F] dark:focus:border-[#60A5FA]"
+            onChange={e => setQuickQuery(e.target.value)}
+            placeholder="성구 또는 단어 검색"
+            className="w-full min-w-0 p-2 text-sm border rounded bg-white text-gray-900 dark:bg-[#262320] dark:text-white dark:border-gray-700"
           />
         </div>
+
         {searchSuggestions.length > 0 && (
-          <div className="mt-2 space-y-1 max-h-36 overflow-y-auto">
-            {searchSuggestions.map((item) => (
+          <div className="mt-2 space-y-1">
+            {searchSuggestions.map(item => (
               <button
                 key={item.ref}
                 type="button"
-                onClick={() => {
-                  onSelectScripture(item.ref);
-                  setQuickQuery('');
-                }}
-                className="w-full text-left px-2.5 py-1.5 rounded text-xs hover:bg-[#EFEAE0] dark:hover:bg-[#292524] transition-colors flex items-center justify-between gap-2 cursor-pointer"
+                onClick={() => selectVerse(item.ref)}
+                className="block w-full text-left p-2 text-sm rounded hover:bg-gray-100 dark:hover:bg-gray-800"
               >
-                <span className="font-semibold text-[#1E3A5F] dark:text-[#93C5FD] whitespace-nowrap">
-                  {item.ref}
-                </span>
-                <span className="text-[#57534E] dark:text-[#A8A29E] truncate">{item.text}</span>
+                {item.ref}
               </button>
             ))}
           </div>
         )}
       </div>
 
-      {/* Key scriptures selector */}
       {entryKeyScriptures.length > 0 && (
-        <div className="px-4 py-2 border-b border-[#EFEAE0] dark:border-[#2E2A25] flex items-center gap-1.5 overflow-x-auto">
-          {entryKeyScriptures.map((ref) => {
-            const isSelected = targetRef === ref;
-            return (
-              <button
-                key={ref}
-                type="button"
-                onClick={() => onSelectScripture(ref)}
-                className={`px-2 py-1 text-xs rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  isSelected
-                    ? 'bg-[#1E3A5F] dark:bg-[#2563EB] text-white font-medium'
-                    : 'bg-[#F3EFE7] dark:bg-[#292524] text-[#44403C] dark:text-[#D6D3D1] hover:bg-[#E5DFD3] dark:hover:bg-[#34302B]'
-                }`}
-              >
-                {ref}
-              </button>
-            );
-          })}
+        <div className="flex gap-2 p-3 overflow-x-auto">
+          {entryKeyScriptures.map(ref => (
+            <button
+              key={ref}
+              type="button"
+              onClick={() => selectVerse(ref)}
+              className={`px-3 py-1.5 rounded text-xs whitespace-nowrap ${
+                targetRef === ref
+                  ? 'bg-blue-800 text-white'
+                  : 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-white'
+              }`}
+            >
+              {ref}
+            </button>
+          ))}
         </div>
       )}
 
-      {/* Resolved Verse Display */}
-      <div className="p-4">
-        {resolvedVerse ? (
-          <div className="space-y-2.5">
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="text-sm font-bold text-[#1E3A5F] dark:text-[#93C5FD]">
-                {resolvedVerse.ref}
-              </span>
-              <span className="text-[11px] text-[#78716C] dark:text-[#A8A29E] font-mono-tabular">
-                수록 성구 DB 확인됨
-              </span>
-            </div>
-            <blockquote className="font-editorial text-[15px] leading-[1.75] text-[#1C1917] dark:text-[#E7E5E4] bg-[#FBF9F5] dark:bg-[#141210] border border-[#EFEAE0] dark:border-[#2E2A25] rounded-md p-3.5">
-              “{resolvedVerse.text}”
-            </blockquote>
-            {resolvedVerse.translationNote && (
-              <p className="text-xs text-[#78716C] dark:text-[#A8A29E] leading-relaxed">
-                {resolvedVerse.translationNote}
-              </p>
-            )}
-          </div>
-        ) : (
-          <div className="p-3.5 bg-[#FEF2F2] dark:bg-[#450A0A]/40 border border-[#FECACA] dark:border-[#991B1B] rounded-md text-xs text-[#991B1B] dark:text-[#FCA5A5] space-y-1">
-            <p className="font-semibold">{targetRef} — 로컬 성구 DB 미등록 구절</p>
-            <p className="text-[#7F1D1D] dark:text-[#FECACA]">
-              상단 ‘📥 병합/백업’을 통해 새 성구 DB JSON을 병합하면 즉시 대조할 수 있습니다.
+      <div className="p-4 space-y-3">
+        <h4 className="font-semibold text-blue-800 dark:text-blue-300">
+          {targetRef}
+        </h4>
+
+        <div
+          role="status"
+          className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100"
+        >
+          <div className="flex items-start gap-2">
+            <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
+
+            <p>
+              로컬 성구 데이터는 공식 신세계역
+              2014년 개정판과 대조가 완료되지 않았습니다.
             </p>
           </div>
+        </div>
+
+        {resolvedVerse ? (
+          <>
+            <button
+              type="button"
+              onClick={() => setShowLocalText(prev => !prev)}
+              aria-expanded={showLocalText}
+              className="text-sm font-medium text-blue-800 underline dark:text-blue-300"
+            >
+              {showLocalText
+                ? '미검증 참고 문장 숨기기'
+                : '미검증 참고 문장 보기'}
+            </button>
+
+            {showLocalText && (
+              <div className="space-y-2">
+                <blockquote className="p-3 bg-[#FBF9F5] dark:bg-[#141210] rounded border dark:border-gray-700 text-sm leading-relaxed">
+                  {resolvedVerse.text}
+                </blockquote>
+
+                <p className="text-xs text-gray-500 dark:text-gray-400">
+                  이 문장은 로컬 참고 자료이며
+                  공식 번역문과 일치한다고 검증되지 않았습니다.
+                </p>
+
+                {resolvedVerse.translationNote && (
+                  <p className="text-xs text-gray-500 dark:text-gray-400">
+                    {resolvedVerse.translationNote}
+                  </p>
+                )}
+              </div>
+            )}
+          </>
+        ) : (
+          <p className="text-sm text-gray-600 dark:text-gray-300">
+            이 성구는 로컬 데이터에 등록되어 있지 않습니다.
+          </p>
         )}
+
+        <a
+          href={officialSearchUrl}
+          target="insight_official_bible"
+          rel="noopener noreferrer"
+          className="flex items-center justify-center gap-2 w-full p-3 bg-[#1E3A5F] text-white rounded-lg text-sm font-medium hover:bg-[#152A45]"
+        >
+          <ExternalLink className="w-4 h-4" />
+          공식 신세계역에서 확인
+        </a>
+
+        <p className="text-xs text-center text-gray-500 dark:text-gray-400">
+          공식 확인 버튼은 별도 창에서 검색 결과를 엽니다.
+          브라우저 설정에 따라 창이 재사용되지 않을 수 있습니다.
+        </p>
       </div>
     </section>
   );
