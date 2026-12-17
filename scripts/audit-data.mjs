@@ -1,7 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import ts from 'typescript';
-
+import ts from '@typescript/typescript6';
 // 성경 통찰 연구서 자동 데이터 검증 프로그램
 // 검사 대상: entriesPart1.ts, entriesPart2.ts
 
