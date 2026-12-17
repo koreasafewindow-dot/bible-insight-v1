@@ -90,12 +90,34 @@ export default function App() {
   const [entries, setEntries] = useState<InsightEntry[]>(() =>
     loadFromStorage<InsightEntry[]>(STORAGE_KEYS.entries, INITIAL_ENTRIES)
   );
-  const [scriptureDB, setScriptureDB] = useState<Record<string, ScriptureVerse>>(() =>
-    loadFromStorage<Record<string, ScriptureVerse>>(
-      STORAGE_KEYS.scriptures,
-      INITIAL_SCRIPTURE_DB
-    )
+  const [scriptureDB, setScriptureDB] = useState<
+  Record<string, ScriptureVerse>
+>(() => {
+  const saved = loadFromStorage<
+    Record<string, ScriptureVerse>
+  >(
+    STORAGE_KEYS.scriptures,
+    INITIAL_SCRIPTURE_DB
   );
+
+  const ref = '마태복음 6:9-10';
+  const existing = saved[ref];
+
+  if (!existing) return saved;
+
+  const oldText = '당신의 이름이 거룩해지게 하십시오.';
+  const newText = '아버지의 이름이 거룩해지게 하십시오.';
+
+  if (!existing.text.includes(oldText)) return saved;
+
+  return {
+    ...saved,
+    [ref]: {
+      ...existing,
+      text: existing.text.replace(oldText, newText)
+    }
+  };
+});
   const [placeDB, setPlaceDB] = useState<Record<string, PlaceInfo>>(() =>
     loadFromStorage<Record<string, PlaceInfo>>(STORAGE_KEYS.places, INITIAL_PLACE_DB)
   );
