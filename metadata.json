@@ -1,0 +1,6 @@
+{
+  "name": "성경 통찰 연구서",
+  "description": "49개 심층 표제어, 2,408개 공식 통찰 인덱스, 성구 빠른 대조, 원어 분석 및 성경 지명 위치 지도 연구 도우미",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
